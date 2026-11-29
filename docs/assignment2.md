@@ -9,10 +9,6 @@ CS4472B, group 6. Target: `bank.utils.FeesCalculator`.
 | Transfer | Basis path testing | #5 | Sophia Tong |
 | Bonus | Any of the three, outside `FeesCalculator` | #6 | Alexander Perocho (@perochoa) |
 
-> **How to use this file.** Fill in only the sections for your issue and replace their `TODO`
-> markers. Don't change another operation's section or the shared conventions; raise changes to
-> those on #7 instead. Delete this note in the graded PR.
-
 ---
 
 ## Conventions
@@ -115,9 +111,6 @@ class XxxFeeTest {
 4. **Day of week.** `dayOfWeek` follows `java.util.Calendar`. Saturday (7) and Sunday (1) are the weekend.
 5. **Fees are positive amounts in dollars.** Inputs use positive amounts and balances unless a
    section states otherwise.
-
-TODO (#3–#5 owners): add any other assumption your analysis needs here if it affects more than one
-operation. Otherwise put it in your own section.
 
 ---
 
