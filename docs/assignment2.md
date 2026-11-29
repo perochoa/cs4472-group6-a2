@@ -251,7 +251,7 @@ PR #10 branch only had the withdrawal tests. The class total for the whole suite
   5. **Node Numbering.** Nodes are source lines. Closing braces of the `if`/`else` blocks are join
      points with no statement, so they don't get nodes of their own.
 
-#### Coverage
+#### Statement coverage of the DU-paths
 
 | ID | Full Path | Nodes Covered (Omitting previously covered) |
 |---|---|---|
@@ -768,13 +768,20 @@ they have no case ID and aren't part of our white-box test sets:
 
 ## Coverage
 
-From the `jacoco-report` artifact of the graded PR's final CI run (#7). The coverage comment on
-that PR only shows the project total, because the `dev` → `main` PR doesn't change any main source
+From the `jacoco-report` artifact of the CI run on `dev` after the last test PR (#14, commit
+`51002b4`). The graded PR runs the same source and tests, so its numbers are the same. Its coverage
+comment only shows the project total, because the `dev` → `main` PR doesn't change any main source
 file.
 
-| Class | Line coverage | Branch coverage |
-|---|---|---|
-| `bank.utils.FeesCalculator` | TODO | TODO |
+| Scope | Instruction coverage | Line coverage | Branch coverage |
+|---|---|---|---|
+| `calculateWithdrawalFee` | 36/36 (100%) | 11/11 (100%) | 10/10 (100%) |
+| `calculateDepositInterest` | 55/55 (100%) | 17/17 (100%) | 14/14 (100%) |
+| `calculateTransferFee` | 111/111 (100%) | 33/33 (100%) | 30/30 (100%) |
+| `bank.utils.FeesCalculator` (whole class) | 205/205 (100%) | 62/62 (100%) | 54/54 (100%) |
+
+The class has 1 more line and 3 more instructions than the three methods because JaCoCo also
+counts the default constructor.
 
 Per-PR numbers: each owner quotes the JaCoCo numbers from their own PR in their section 1 subsection.
 
