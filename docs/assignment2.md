@@ -9,10 +9,6 @@ CS4472B, group 6. Target: `bank.utils.FeesCalculator`.
 | Transfer | Basis path testing | #5 | Sophia Tong |
 | Bonus | Any of the three, outside `FeesCalculator` | #6 | Alexander Perocho (@perochoa) |
 
-> **How to use this file.** Fill in only the sections for your issue and replace their `TODO`
-> markers. Don't change another operation's section or the shared conventions; raise changes to
-> those on #7 instead. Delete this note in the graded PR.
-
 ---
 
 ## Conventions
@@ -115,9 +111,6 @@ class XxxFeeTest {
 4. **Day of week.** `dayOfWeek` follows `java.util.Calendar`. Saturday (7) and Sunday (1) are the weekend.
 5. **Fees are positive amounts in dollars.** Inputs use positive amounts and balances unless a
    section states otherwise.
-
-TODO (#3–#5 owners): add any other assumption your analysis needs here if it affects more than one
-operation. Otherwise put it in your own section.
 
 ---
 
@@ -258,7 +251,7 @@ PR #10 branch only had the withdrawal tests. The class total for the whole suite
   5. **Node Numbering.** Nodes are source lines. Closing braces of the `if`/`else` blocks are join
      points with no statement, so they don't get nodes of their own.
 
-#### Coverage
+#### Statement coverage of the DU-paths
 
 | ID | Full Path | Nodes Covered (Omitting previously covered) |
 |---|---|---|
@@ -703,10 +696,17 @@ path the case was built for. "Spec clause" is the README bullet the expected val
 
 Must match the JUnit report on the graded PR's CI run.
 
-In the CI JUnit report, the withdrawal cases appear as `WithdrawalFeeTest.withdrawalFee(...)[n]`,
-where `[n]` is WD-0n (`[1]` = WD-01 through `[6]` = WD-06). The deposit cases appear as
-`DepositInterestTest.depositInterestFee(...)[n]`, where `[n]` is DP-0n (`[1]` = DP-01 through
-`[8]` = DP-08).
+In the CI JUnit report, a parameterized case appears as `Class.method(...)[n]`, where `[n]` is its
+row in that method's `@CsvSource`:
+
+- `WithdrawalFeeTest.withdrawalFee`: `[1]` to `[6]` are WD-01 to WD-06.
+- `DepositInterestTest.depositInterestFee`: `[1]` to `[8]` are DP-01 to DP-08.
+- `TransferFeeTest.transferFee`: `[1]` to `[16]` are TR-01 to TR-16.
+- `CashValidatorTest.validateWithdrawal`: `[1]` to `[5]` are BN-01 to BN-05.
+- `FormatCheckerTest.checkPinFormat`: `[1]` to `[4]` are BN-06 to BN-09, and `[5]` is BN-16.
+- `BankTransferTest`: `accountWritten` `[1]` and `[2]` are BN-10 and BN-11, `balanceReturned`
+  `[1]` and `[2]` are BN-12 and BN-13, `feeReturned[1]` is BN-14 and `insufficientFunds[1]` is
+  BN-15.
 
 | ID | Test class | Result (pass/fail) |
 |---|---|---|
@@ -716,6 +716,14 @@ where `[n]` is WD-0n (`[1]` = WD-01 through `[6]` = WD-06). The deposit cases ap
 | WD-04 | `bank.utils.WithdrawalFeeTest` | pass |
 | WD-05 | `bank.utils.WithdrawalFeeTest` | pass |
 | WD-06 | `bank.utils.WithdrawalFeeTest` | pass |
+| DP-01 | `bank.utils.DepositInterestTest` | pass |
+| DP-02 | `bank.utils.DepositInterestTest` | pass |
+| DP-03 | `bank.utils.DepositInterestTest` | pass |
+| DP-04 | `bank.utils.DepositInterestTest` | fail |
+| DP-05 | `bank.utils.DepositInterestTest` | pass |
+| DP-06 | `bank.utils.DepositInterestTest` | pass |
+| DP-07 | `bank.utils.DepositInterestTest` | pass |
+| DP-08 | `bank.utils.DepositInterestTest` | pass |
 | TR-01 | `bank.utils.TransferFeeTest` | fail |
 | TR-02 | `bank.utils.TransferFeeTest` | fail |
 | TR-03 | `bank.utils.TransferFeeTest` | fail |
@@ -751,14 +759,6 @@ where `[n]` is WD-0n (`[1]` = WD-01 through `[6]` = WD-06). The deposit cases ap
 | starter | `bank.utils.FeesCalculatorTest` (`withdrawalTest`) | pass |
 | starter | `atm.ATMTest` (`checkCorrectPINTest`) | pass |
 | starter | `atm.ATMTest` (`checkIncorrectPINTest`) | pass |
-| DP-01   | `bank.utils.DepositInterestTest` | pass |
-| DP-02   | `bank.utils.DepositInterestTest` | pass |
-| DP-03   | `bank.utils.DepositInterestTest` | pass |
-| DP-04   | `bank.utils.DepositInterestTest` | fail |
-| DP-05   | `bank.utils.DepositInterestTest` | pass |
-| DP-06   | `bank.utils.DepositInterestTest` | pass |
-| DP-07   | `bank.utils.DepositInterestTest` | pass |
-| DP-08   | `bank.utils.DepositInterestTest` | pass |
 
 The rows marked "starter" are the tests that came with the starter code. They still run, so they
 show up in the CI JUnit report, but they weren't built from a slice, DU-path or basis path, so
@@ -775,13 +775,20 @@ they have no case ID and aren't part of our white-box test sets:
 
 ## Coverage
 
-From the `jacoco-report` artifact of the graded PR's final CI run (#7). The coverage comment on
-that PR only shows the project total, because the `dev` → `main` PR doesn't change any main source
+From the `jacoco-report` artifact of the CI run on `dev` after the last test PR (#14, commit
+`51002b4`). The graded PR runs the same source and tests, so its numbers are the same. Its coverage
+comment only shows the project total, because the `dev` → `main` PR doesn't change any main source
 file.
 
-| Class | Line coverage | Branch coverage |
-|---|---|---|
-| `bank.utils.FeesCalculator` | TODO | TODO |
+| Scope | Instruction coverage | Line coverage | Branch coverage |
+|---|---|---|---|
+| `calculateWithdrawalFee` | 36/36 (100%) | 11/11 (100%) | 10/10 (100%) |
+| `calculateDepositInterest` | 55/55 (100%) | 17/17 (100%) | 14/14 (100%) |
+| `calculateTransferFee` | 111/111 (100%) | 33/33 (100%) | 30/30 (100%) |
+| `bank.utils.FeesCalculator` (whole class) | 205/205 (100%) | 62/62 (100%) | 54/54 (100%) |
+
+The class has 1 more line and 3 more instructions than the three methods because JaCoCo also
+counts the default constructor.
 
 Per-PR numbers: each owner quotes the JaCoCo numbers from their own PR in their section 1 subsection.
 
@@ -813,12 +820,12 @@ Only group tests that reach the same faulty line. Same columns as the PR templat
 | TR-14 | `FeesCalculator.java`, `calculateTransferFee`, line 129 (`feePercentage = 0.005`) | P14 is the only path through line 129 and returns 1.0 instead of 0.1 (10×), so the constant is 0.005 where the spec says 0.0005. |
 | TR-15 | `FeesCalculator.java`, `calculateTransferFee`, line 133 (`feePercentage = 0.05`) | P15 is the only path through line 133 and returns 10.0 instead of 1.0 (10×), so the constant is 0.05 where the spec says 0.005. |
 | TR-16 | `FeesCalculator.java`, `calculateTransferFee`, line 135 (`feePercentage = 0.055`) | P16 is the only path through line 135 and returns 11.0 instead of 0.5 (22×), which doesn't fit the 10× pattern, so line 135 has its own wrong constant (0.055 where the spec says 0.0025). |
+| DP-04 | `FeesCalculator.java`, `calculateDepositInterest`, line 50 (`interestPercentage = 0.002`) | DP-04 is the only test whose DU-path (n50 → n70) goes through line 50, and it returns 0.2 instead of 0.0, so line 50 sets `interestPercentage` to 0.2% where the spec says there is no fee. |
 | BN-05 | `CashValidator.java`, `validateWithdrawal`, line 25 | `newAmount % 20` only tries $20 bills on what's left after line 23 took as many $50 bills as it could, and never retries with one $50 fewer, so $80 (30 left, 30 % 20 = 10) is rejected even though 4 × $20 pays it. |
 | BN-02 | `CashValidator.java`, `validateWithdrawal`, line 24 | There's no check that `amount > 0`, and `0 % 50 == 0` takes the "valid" path B1, so $0 is accepted. |
 | BN-06, BN-07 | `FormatChecker.java`, `checkPinFormat`, line 33 | `pin.length == 4` checks for 4 characters instead of 5, so a 4-digit PIN is accepted and a 5-digit PIN is rejected. |
 | BN-10, BN-11 | `BankTransfer.java`, `perform`, lines 50–51 | The two `setBalance` calls are swapped: the from account gets `newToAmount` (599.5) and the to account gets `newFromAmount` (1,899.5). |
 | BN-11, BN-13 | `BankTransfer.java`, `perform`, line 47 | `newToAmount = toBalance + amount - fees` takes the fee off the receiving account too, so it gets 599.5 instead of 600 and the fee is charged twice. |
-| DP-04 | `FeesCalculator.java`, `calculateDepositInterest`, line 50 (`interestPercentage = 0.002`) | `interestPercentage` gets defined as 0.2% where the spec says there should be no fee. |
 
 BN-11 is in both `BankTransfer` rows. It checks the balance written to the to account, which is
 wrong because of the swap (it gets 1,899.5) and would still be wrong with only the swap fixed (it
