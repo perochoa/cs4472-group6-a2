@@ -3,7 +3,7 @@
 CS4472B, group 6. Target: `bank.utils.FeesCalculator`.
 
 | Operation | Technique | Issue | Owner |
-|---|---|---|--|
+|---|---|---|---|
 | Withdrawal | Slice on `FinalUse(fee)` + statement coverage | #3 | Tony Wang (@twang849) |
 | Deposit | DU-paths for `interestPercentage` + statement coverage | #4 | Blake Wood (@Blake-mb) |
 | Transfer | Basis path testing | #5 | Sophia Tong |
@@ -270,9 +270,13 @@ PR #10 branch only had the withdrawal tests. The class total for the whole suite
 |DP-06| n33 → n35 → n37 → n54 → n55 → n58 → n70 → n72 | n58 |
 |DP-07| n33 → n35 → n37 → n54 → n61 → n62 → n70 → n72 | n61, n62 |
 |DP-08| n33 → n35 → n37 → n54 → n61 → n64 → n70 → n72 | n64 |
-Total statements in calculateDepositInterest: N.
 
-Union of covered nodes: n33, n35, n37, n39, n41, n42, n44, n47, n48, n50, n54, n55, n56, n58, n61, n62, n64, n70, n72 = N/N (100%).
+Total statement nodes in `calculateDepositInterest`: 19.
+
+Union of covered nodes: n33, n35, n37, n39, n41, n42, n44, n47, n48, n50, n54, n55, n56, n58, n61, n62, n64, n70, n72 = 19/19 (100%).
+
+JaCoCo counts 17 lines instead of 19 because it doesn't count the method signature (`n33`) or the
+declaration with no value (`n35`).
 
 From the `jacoco-report` artifact of the PR #14 CI run, `FeesCalculator` page:
 
@@ -280,8 +284,9 @@ From the `jacoco-report` artifact of the PR #14 CI run, `FeesCalculator` page:
 |---|---|---|---|---|
 | `calculateDepositInterest` | 100% | 100% | 17 / 17 | 8 |
 
-The 8 DU-Paths run every statement. At class level, `FeesCalculator` is at 28%
-instructions and 25% branches on this run, because the PR #14 branch only had the transfer tests.
+The 8 DU-Paths run every statement. At class level, `FeesCalculator` is at 100% instructions
+(205/205) and 100% branches (54/54) on this run, because the PR #14 branch is off `dev`, which
+already has the withdrawal and transfer tests.
 The class total for the whole suite is under [Coverage](#coverage). The coverage comment on the PR shows only the overall project figure (15.89%), because this PR
 doesn't change any main source file.
 
@@ -699,7 +704,9 @@ path the case was built for. "Spec clause" is the README bullet the expected val
 Must match the JUnit report on the graded PR's CI run.
 
 In the CI JUnit report, the withdrawal cases appear as `WithdrawalFeeTest.withdrawalFee(...)[n]`,
-where `[n]` is WD-0n (`[1]` = WD-01 through `[6]` = WD-06).
+where `[n]` is WD-0n (`[1]` = WD-01 through `[6]` = WD-06). The deposit cases appear as
+`DepositInterestTest.depositInterestFee(...)[n]`, where `[n]` is DP-0n (`[1]` = DP-01 through
+`[8]` = DP-08).
 
 | ID | Test class | Result (pass/fail) |
 |---|---|---|
@@ -811,7 +818,7 @@ Only group tests that reach the same faulty line. Same columns as the PR templat
 | BN-06, BN-07 | `FormatChecker.java`, `checkPinFormat`, line 33 | `pin.length == 4` checks for 4 characters instead of 5, so a 4-digit PIN is accepted and a 5-digit PIN is rejected. |
 | BN-10, BN-11 | `BankTransfer.java`, `perform`, lines 50–51 | The two `setBalance` calls are swapped: the from account gets `newToAmount` (599.5) and the to account gets `newFromAmount` (1,899.5). |
 | BN-11, BN-13 | `BankTransfer.java`, `perform`, line 47 | `newToAmount = toBalance + amount - fees` takes the fee off the receiving account too, so it gets 599.5 instead of 600 and the fee is charged twice. |
-| DP-04 | `FeesCalculator.java`, `calculateDepositInterest`, line 50 (`interestPercentage = 0.002`) | `interestPercentage` gets defined as 0.2% where the spec says it there should be no fee. |
+| DP-04 | `FeesCalculator.java`, `calculateDepositInterest`, line 50 (`interestPercentage = 0.002`) | `interestPercentage` gets defined as 0.2% where the spec says there should be no fee. |
 
 BN-11 is in both `BankTransfer` rows. It checks the balance written to the to account, which is
 wrong because of the swap (it gets 1,899.5) and would still be wrong with only the swap fixed (it
